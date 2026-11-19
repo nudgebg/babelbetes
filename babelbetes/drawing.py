@@ -16,8 +16,9 @@ colors = {'Bolus': RED, 'Basal': MUTED, 'CGM': BLUE}
 
 plt.rcParams.update({
     'axes.spines.top': False, 'axes.spines.right': False, 'axes.edgecolor': GRID, 'grid.color': GRID,
-    'font.size': 10, 'axes.labelsize': 'small', 'axes.titlesize': 'medium', 'axes.titleweight': 'bold',
-    'xtick.labelsize': 'small', 'ytick.labelsize': 'small', 'legend.fontsize': 'small',
+    'font.size': 10, 'axes.labelsize': 'x-small', 'axes.titlesize': 'x-small', 'axes.titleweight': 'bold',
+    'xtick.labelsize': 'x-small', 'ytick.labelsize': 'x-small', 'legend.fontsize': 'x-small',
+    'legend.title_fontsize': 'x-small', 'figure.titlesize': 'x-small',
 })
 
 
@@ -25,6 +26,15 @@ def default_figure(width=8,height=4):
     f = plt.figure(figsize=(width,height))
     ax = f.gca()
     return f, ax
+
+def save_figure(fig, name, directory, prefix=None, dpi=300):
+    """Saves fig as <directory>/<prefix>_<name>.png (prefix e.g. the notebook name)."""
+    import os
+    os.makedirs(directory, exist_ok=True)
+    filename = f"{prefix}_{name}.png" if prefix else f"{name}.png"
+    path = os.path.join(directory, filename)
+    fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    return path
 
 def create_axis():
     """Creates a new figure and axis for plotting.

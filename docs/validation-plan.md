@@ -130,19 +130,20 @@ patient — but that every entry has been inspected and explained.
 ### A · Schema conformance
 
 Babelbetes validates the output schema as part of the pipeline. These metrics check once more, on the
-written output, whether anything was missed. Point level, all hard; the expected value of every one
-of them is zero.
+written output, whether anything was missed. All hard; the expected value of every one of them is
+zero.
+
+The limits are the same for every study: the reporting range of Abbott and Dexcom sensors, 40–400
+mg/dL, and the largest bolus and basal maxima across Omnipod, MiniMed and Tandem pumps, 35 U and
+35 U/h. A value beyond them is impossible on any of these devices.
 
 | Metric | Definition | Unit | Examples |
 |---|---|---|---|
-| CGM bounds | share of samples below the sensor minimum, above the sensor maximum, and not integer-valued | % of samples (3 values) | magic numbers encoding sensor failures — e.g. 39 and 401 where the reporting range is 40–400 |
-| Bolus bounds | share of doses below 0 and above the device maximum | % of boluses (2 values) | doses beyond what the pump can deliver — e.g. a 46 U bolus on a pump capped at 30 U |
-| Basal rate bounds | share of events below 0 and above the device maximum | % of events (2 values) | unit and encoding errors — e.g. a rate of 11 160 U/h |
-| Carb bounds | share of entries below 0 and above the physiologic maximum | % of entries (2 values) | implausible entries — e.g. a negative amount, or a single 3 000 g meal |
+| Missing stream | share of patients without a single record of a mandatory stream | % of patients per study (3 values) | a stream never imported — e.g. a patient with pump data but no CGM file |
+| CGM bounds | share of samples below 40 mg/dL, above 400 mg/dL, and missing (NaN) | % of samples (3 values) | magic numbers encoding sensor failures — e.g. 39 and 401 |
+| Bolus bounds | share of doses below 0 U and above 35 U | % of boluses (2 values) | doses beyond what any pump can deliver — e.g. a 46 U bolus |
+| Basal rate bounds | share of events below 0 U/h and above 35 U/h | % of events (2 values) | unit and encoding errors — e.g. a rate of 11 160 U/h |
 | Overlapping boluses | share of boluses whose delivery interval extends past the start of the next | % of boluses | the same extended bolus written twice, once at start and once at completion |
-
-> **TBD** — the device and physiologic limits per study: CGM reporting range, bolus and basal
-> maxima, carb maximum.
 
 ### B · Data coverage
 
@@ -183,7 +184,7 @@ Daily totals are the substrate; every metric reports one value per patient.
 
 | Metric | Definition | Unit | Type | Examples |
 |---|---|---|---|---|
-| Zero-dose days | days with TDD < 1 U | count, and % of core days | hard | basal never imported, or a stream stopping mid-record |
+| Zero-dose days | days with TDD = 0 U | % of days | hard | basal never imported, or a stream stopping mid-record |
 | TDD μ\* | geometric mean of daily totals | U/day | soft | a record shifted in level — e.g. a standard basal rate profile counted on top of Loop micro-bolusing, leaving a patient with an extremely high total for their study; or temp-basal percentages never applied |
 | TDD σ\* | geometric SD of daily totals | ratio, ≥ 1 | soft | widespread instability — e.g. a therapy change mid-study, or systematically incomplete days |
 | TDD max multiple | highest daily total ÷ μ\*, with the date | ratio, ≥ 1 | soft | a single extreme day — e.g. a priming dose recorded as a 40 U bolus |
@@ -195,8 +196,8 @@ Daily totals are the substrate; every metric reports one value per patient.
 μ\* and σ\* are the plain geometric mean and SD of the daily totals. The max and
 min multiples respond to extreme events.
 
-The min multiple is computed only over days that pass the zero-dose check, so that it measures
-partial under-delivery rather than restating a hard metric.
+The TDD statistics are computed only over days with > 0U, so that the min multiple measures
+partial under-delivery rather than restating the zero-dose check.
 
 ---
 
@@ -330,5 +331,4 @@ Marked **TBD** in the text and collected here.
 | The deviation that defines an outlier — start: 3 robust SD | §5 |
 | Number of cases inspected per study — start: 5 | §5 |
 | Whether the inspected cases are the most extreme or a random draw | §5 |
-| Device and physiologic limits per study: CGM reporting range, bolus and basal maxima, carb maximum | §4 |
 | Whether source-faithful artifacts such as priming doses count as errors — depends on downstream use, to be decided per use case | §6 |
