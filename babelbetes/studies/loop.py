@@ -11,6 +11,7 @@ import zipfile_deflate64
 
 from .studydataset import StudyDataset
 from babelbetes import pandas_helper
+from babelbetes.units import mmoll_to_mgdl
 
 def unzip_folder(zip_path, extract_to):
     """
@@ -77,8 +78,8 @@ class Loop(StudyDataset):
         # keep only CGM records (removes calibrations, etc.)
         ddf = ddf.loc[ddf.RecordType == 'CGM']
 
-        # Convert to mg/dL
-        ddf['CGMVal'] = ddf.CGMVal * 18.018
+        # Convert to mg/dL (Tidepool factor, restores the integer device readings)
+        ddf['CGMVal'] = mmoll_to_mgdl(ddf.CGMVal)
 
         # Convert to local datetime
         ddf = ddf.map_partitions(lambda df: df.merge(self._df_patient[['PtID', 'PtTimezoneOffset']], on='PtID', how='left'))

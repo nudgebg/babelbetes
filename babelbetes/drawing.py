@@ -9,17 +9,22 @@ import numpy as np
 import pandas as pd
 from babelbetes import pandas_helper
 from babelbetes.pandas_helper import get_hour_of_day
+from babelbetes.units import mmoll_to_mgdl
     
 BLUE, RED, GREEN, MUTED, GRID = '#2a78d6', '#e34948', '#1baf7a', '#8a8983', '#e6e5e1'
 
 colors = {'Bolus': RED, 'Basal': MUTED, 'CGM': BLUE}
 
-plt.rcParams.update({
-    'axes.spines.top': False, 'axes.spines.right': False, 'axes.edgecolor': GRID, 'grid.color': GRID,
-    'font.size': 10, 'axes.labelsize': 'x-small', 'axes.titlesize': 'x-small', 'axes.titleweight': 'bold',
-    'xtick.labelsize': 'x-small', 'ytick.labelsize': 'x-small', 'legend.fontsize': 'x-small',
-    'legend.title_fontsize': 'x-small', 'figure.titlesize': 'x-small',
-})
+
+def set_drawing_defaults():    
+    plt.rcParams['figure.dpi'] = 100  # inline size = figsize × 100 px; retina keeps it sharp
+
+    plt.rcParams.update({
+        'axes.spines.top': False, 'axes.spines.right': False, 'axes.edgecolor': GRID, 'grid.color': GRID,
+        'font.size': 10, 'axes.labelsize': 'x-small', 'axes.titlesize': 'x-small', 'axes.titleweight': 'bold',
+        'xtick.labelsize': 'x-small', 'ytick.labelsize': 'x-small', 'legend.fontsize': 'x-small',
+        'legend.title_fontsize': 'x-small', 'figure.titlesize': 'x-small',
+    })
 
 
 def default_figure(width=8,height=4):
@@ -108,7 +113,7 @@ def drawCGM(ax, datetimes, values, color=colors['CGM'], unit='mg/dL', target_ran
     defaults.update(kwargs)
 
     if unit == 'mmol/L':
-        values = values * 18.01559
+        values = mmoll_to_mgdl(values)
     elif unit != 'mg/dL':
         raise ValueError(f'Unknown unit: {unit}')
     if target_range:
