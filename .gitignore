@@ -9,8 +9,6 @@ build/
 dist/
 babelbetes.egg-info/
 .claude
-docs/internal
 local (Jan)
-validation/snapshots*
 notebooks/cache/*
 notebooks/figures/*
