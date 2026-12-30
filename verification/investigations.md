@@ -1,6 +1,6 @@
 # Verification Investigations
 
-Findings of the output verification and the open investigations they lead to (see [validation-plan.md](../validation-plan.md)).
+Findings of the output verification and the open investigations they lead to (see [validation-plan.md](validation-plan.md)).
 
 ## Investigations from the SPL (2026-11-19)
 
