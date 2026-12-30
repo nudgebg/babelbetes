@@ -12,3 +12,6 @@ babelbetes.egg-info/
 local (Jan)
 notebooks/cache/*
 notebooks/figures/*
+verification/cache/
+verification/figures/
+verification/Babelbetes SPL*/
