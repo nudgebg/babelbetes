@@ -16,7 +16,7 @@ setup(
     python_requires=">=3, <4",
     install_requires=[
         "setuptools-scm",
-        "numpy>=1.26.4,<2.0",
+        "numpy>=2.0,<3.0",
         "pandas>=2.2.2,<3.0",
         "pyarrow",
         "scipy>=1.13.0,<2.0",
