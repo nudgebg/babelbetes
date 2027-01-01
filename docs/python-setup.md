@@ -1,7 +1,7 @@
 # Python Setup Instructions
 
 ## Why using virutal environments?
-Using virtual environments in the context of the BabelBetes project is highly recommended when installing modules via pip install -r requirements.txt. This ensures that all dependencies listed in the requirements.txt file are isolated to the BabelBetes project, preventing conflicts with other projects that might require different versions of the same modules. It also keeps your system-wide Python environment clean, and allows easy replication of the project’s environment on other systems, ensuring consistency across development setups.
+Using virtual environments in the context of the BabelBetes project is highly recommended when installing modules via `pip install -e ".[dev]"`. This ensures that all dependencies listed in `setup.py` are isolated to the BabelBetes project, preventing conflicts with other projects that might require different versions of the same modules. It also keeps your system-wide Python environment clean, and allows easy replication of the project’s environment on other systems, ensuring consistency across development setups.
 
 ## macOS
 We recommend using both `pyenv` and `virtualenv` packages to manage virtual enviroments.
@@ -61,12 +61,13 @@ We recommend using both `pyenv` and `virtualenv` packages to manage virtual envi
   pyenv activate <environment name>  # e.g. pyenv activate my_env
   ```
 
-8. Installing Python modules from a requirements.txt
+8. Installing BabelBetes and its dependencies
 - Make sure your virtual environment is activated (see step 7).
-- Install the required modules using:
+- From the root of the repository, install BabelBetes in editable mode with its development dependencies:
   ```bash
-  pip install -r requirements.txt
+  pip install -e ".[dev]"
   ```
+- To also run the notebooks, use `pip install -e ".[dev,notebook]"` instead.
 
 ## Windows
 
@@ -82,15 +83,13 @@ If needed, install Python and ensure “Add Python to PATH” is checked.
 ``` 
 babelbetes\Scripts\activate
 ```
-5. Install packages from requirements.txt :
+5. From the root of the repository, install BabelBetes in editable mode with its development dependencies:
 ``` 
-pip install -r requirements.txt
+pip install -e ".[dev]"
 ```
-6. Install packages from requirements.txt : 
-``` 
-pip install -r requirements.txt
-```
-7. Deactivate the virtual environment: 
+To also run the notebooks, use `pip install -e ".[dev,notebook]"` instead.
+
+6. Deactivate the virtual environment: 
 ``` 
 deactivate
 ```

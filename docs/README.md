@@ -129,11 +129,13 @@ print("Age data: ", age_data.head())
 2. Install all dependencies
 * In your terminal, navigate to the repository
 * (Optional) activate your python virtual environment 
-* Run this command to install all packages required by BabelBetes
+* Run this command to install BabelBetes in editable mode, including all required packages and the development tools (tests and docs)
 
 ```bash 
-pip install -r requirements.txt
+pip install -e ".[dev]"
 ```
+
+To also run the notebooks, use `pip install -e ".[dev,notebook]"` instead.
 
 ### Prepare the raw data
  1. Download the study data zip files from [jaeb.org](https://public.jaeb.org/datasets/diabetes) (see [supported studies](#supported-studies)).
