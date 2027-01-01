@@ -468,47 +468,6 @@ def compute_age_stats(store: dict[str, pd.DataFrame]) -> list[dict]:
     return records
 
 
-def compute_gap_durations(store: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
-    """Raw gap and chunk durations per patient for CDF plotting.
-
-    Args:
-        store: Dict mapping data type to DataFrame. Uses keys `cgm`, `basal`, `bolus`.
-               Each DataFrame must have columns `study_name`, `patient_id`, `datetime`.
-
-    Returns:
-        Dict keyed by data type. Each value is a DataFrame with columns `study`,
-        `patient_id`, `kind` (`gap` or `chunk`), `dur_hrs`.
-    """
-    result = {}
-    for data_type in ("cgm", "basal", "bolus"):
-        if data_type not in store:
-            continue
-        df = store[data_type]
-        threshold = GAP_THRESHOLDS[data_type]
-        rows = []
-        for (study, patient_id), pat_df in df.groupby(
-            ["study_name", _SD.COL_NAME_PATIENT_ID], observed=True
-        ):
-            dt = pat_df[_SD.COL_NAME_DATETIME].sort_values()
-            if len(dt) < 2:
-                continue
-            group_ids = (dt.diff() > threshold).cumsum()
-            chunks = dt.groupby(group_ids).agg(start="min", end="max")
-            chunk_durs = ((chunks["end"] - chunks["start"]) / pd.Timedelta(hours=1)).values
-            gap_durs = ((chunks["start"].shift(-1) - chunks["end"]) / pd.Timedelta(hours=1)).dropna().values
-
-            for dur in chunk_durs:
-                rows.append({"study": study, "patient_id": patient_id,
-                             "kind": "chunk", "dur_hrs": float(dur)})
-            for dur in gap_durs:
-                rows.append({"study": study, "patient_id": patient_id,
-                             "kind": "gap", "dur_hrs": float(dur)})
-
-        if rows:
-            result[data_type] = pd.DataFrame(rows)
-    return result
-
-
 def aggregate_study_stats(patient_stats_df: pd.DataFrame) -> list[dict]:
     """Aggregate per-patient stats to study level using vectorised groupby.
 

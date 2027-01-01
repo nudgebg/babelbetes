@@ -1,31 +1,19 @@
 # Output Survey
 
-The survey framework computes quality metrics over a BabelBetes output directory and generates an HTML report. It is built around *surveys* — immutable Parquet files that capture patient and study metric aggregates at a point in time. This is useful to describe and compare study outputs as well as to check for (un)intended changes in the output for example after making changes to the code base.
+The survey framework computes quality metrics over a BabelBetes output directory. It is built around *surveys* — immutable Parquet files that capture patient and study metric aggregates at a point in time. This is useful to describe and compare study outputs as well as to check for (un)intended changes in the output for example after making changes to the code base.
 
 ---
 
 ## Usage
 
-### Compute and report
+### Compute a survey
 
 ```bash
 # Compute all metrics and save a survey
 python -m babelbetes.survey survey --data-dir data/out
-
-# Generate an HTML report from the latest survey
-python -m babelbetes.survey report
-
-# Include circadian and gap/chunk figures (requires raw time series data)
-python -m babelbetes.survey report --data-dir data/out
 ```
 
-!!! note "Why `--data-dir` is optional for `report`"
-    Most figures are generated from the pre-computed survey files.
-    `--data-dir` is only needed for figures that cannot be computed from aggregated stats:
-    **circadian patterns** (moving average by hour of day) and **gap/chunk CDFs** —
-    both require access to individual timestamps.
-
-Surveys are saved to `data/out/survey/surveys/` and the HTML report is written to `data/out/survey/reports/report_<timestamp>.html`.
+Surveys are saved to `data/out/survey/surveys/`.
 
 ### Track changes with `diff`
 
@@ -76,16 +64,15 @@ print(stats[stats["data_type"] == "cgm"].pivot_table(
 
 ## Architecture
 
-The framework is split into four modules:
+The framework is split into three modules:
 
 | Module | Responsibility |
 |---|---|
 | `compute` | Pure functions that take DataFrames and return metrics as `list[dict]` |
 | `survey` | Save and load metric surveys as Parquet files |
-| `figures` | Matplotlib/seaborn figures that accept pre-computed metric DataFrames |
 | `diff` | Compare two study-level surveys and flag significant changes |
 
-`__main__.py` wires these together for the CLI. The `report` module renders surveys into a self-contained HTML file.
+`__main__.py` wires these together for the CLI.
 
 Metrics are stored in **long format** — one row per `(study, [patient_id,] data_type, metric, value)` — so any metric can be filtered, pivoted, or plotted without schema changes.
 
@@ -157,8 +144,6 @@ Every per-patient metric is aggregated across patients as a geometric mean (`_st
 ## API Reference
 
 ::: babelbetes.survey.compute
-
-::: babelbetes.survey.figures
 
 ::: babelbetes.survey.survey
 

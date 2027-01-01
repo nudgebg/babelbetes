@@ -150,18 +150,6 @@ def save_cdf_quantiles(df: pd.DataFrame, survey_id: str | None = None) -> Path:
     return _save(df, "cdf_quantiles", survey_id)
 
 
-def load_cdf_quantiles(path: Path | str | None = None) -> pd.DataFrame:
-    """Load a CDF quantiles survey.
-
-    Args:
-        path: Path to a specific Parquet file. Defaults to the latest survey.
-
-    Returns:
-        DataFrame with columns `study`, `data_type`, `quantile_level`, `value`, `survey_id`.
-    """
-    return _load("cdf_quantiles", path)
-
-
 def list_cdf_quantile_surveys() -> list[Path]:
     """Return all CDF quantile survey paths sorted chronologically."""
     return _list("cdf_quantiles")

@@ -1,7 +1,7 @@
 """Integration tests for the full survey toolchain using real DCLP3 + Flair data.
 
 Tests cover survey save/load roundtrip, metric consistency with raw data,
-diff change detection, and HTML report generation.
+and diff change detection.
 
 Skipped automatically when data/out is absent (CI without data).
 """
@@ -10,7 +10,6 @@ import pytest
 
 from babelbetes import data_store
 from babelbetes.survey import compute, diff
-from babelbetes.survey import report as report_module
 from babelbetes.survey import survey
 
 DATA_DIR = "data/out"
@@ -281,21 +280,3 @@ def test_diff_small_change_not_flagged(computed):
     small_change = diff_df[(diff_df["metric"] == "patient_count") & (diff_df["data_type"] == "cgm")]
     assert not small_change["flagged"].any(), "1% change should not be flagged"
     assert (small_change["status"] == "changed").all()
-
-
-# ── report ────────────────────────────────────────────────────────────────────
-
-def test_report_generates_html(computed, tmp_path):
-    """generate_report produces a non-empty HTML file with expected structure."""
-    out = report_module.generate_report(
-        computed["patient_df"],
-        computed["patient_df"],
-        computed["tdd_df"],
-        cdf_df=computed["cdf_df"],
-        output_path=tmp_path / "report.html",
-    )
-    assert out.exists(), f"Report file not found: {out}"
-    assert out.stat().st_size > 5_000, "Report file is suspiciously small"
-    content = out.read_text()
-    assert "<html" in content.lower()
-    assert "base64" in content, "No embedded figures found in report"

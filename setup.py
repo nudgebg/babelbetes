@@ -26,7 +26,6 @@ setup(
         "isodate>=0.7.2",
         "zipfile-deflate64-macos",
         "pandera==0.28.1",
-        "squarify>=0.4.3",
         "tqdm",
     ],
 
@@ -39,7 +38,7 @@ setup(
             "ipympl>=0.9.4",
             "bokeh>=3.4.3,<4.0",
             "graphviz>=0.20.3",
-            "squarify>=0.4.3",
+            "seaborn",
         ],
         "dev": [
             "pytest>=8.2.2",
